@@ -6,6 +6,9 @@ Une IA qui apprend à jouer à Super Smash Bros. Ultimate par renforcement
 (PPO + LSTM, PyTorch), dans l'émulateur Ryujinx, sous Windows.
 Projet créé par Mehdi.
 
+**Que sait faire l'IA aujourd'hui, et où sont ses limites ?** Voir
+[`CAPACITES.md`](CAPACITES.md).
+
 ## Comment ça marche
 
 1. Un mod Skyline (`smash_rl_bridge`, Rust) lit l'état du match dans le jeu.

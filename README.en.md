@@ -8,6 +8,9 @@ Project created by Mehdi.
 
 The code comments, the logs and the interface are in French.
 
+**What can the AI do today, and where are its limits?** See
+[`CAPABILITIES.md`](CAPABILITIES.md).
+
 ## How it works
 
 1. A Skyline mod (`smash_rl_bridge`, Rust) reads the match state inside the game.
