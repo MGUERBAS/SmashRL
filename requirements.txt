@@ -1,0 +1,39 @@
+# ============================================================
+# SmashRL - Requirements
+# Projet : IA pour Super Smash Bros Ultimate via Ryujinx
+# ============================================================
+
+# Environnement de Reinforcement Learning
+gymnasium==0.29.1          # Gymnasium (successeur de OpenAI Gym)
+
+# Deep Learning
+torch==2.12.0               # PyTorch - réseau de neurones
+torchvision==0.27.0        # Utilitaires vision (si on ajoute des pixels)
+
+# Lecture de la RAM du processus Ryujinx
+pymem==1.12.0              # Lecture/écriture mémoire d'un processus Windows
+
+# Manette virtuelle (simuler une manette Switch)
+vgamepad==0.1.0            # Wrapper Python pour ViGEm Bus
+
+# Capture d'écran (fallback si lecture RAM insuffisante)
+mss==9.0.1                 # Capture d'écran rapide multi-monitors
+Pillow==11.2.1             # Traitement d'images
+
+# Configuration
+pyyaml==6.0.3              # Lire les fichiers .yaml de config
+
+# Visualisation & Logs
+tensorboard==2.17.0        # Graphiques d'entraînement en temps réel
+matplotlib==3.10.3         # Graphiques matplotlib
+numpy==2.2.6               # Calculs numériques (base de tout)
+
+# Utilitaires
+tqdm==4.66.4               # Barres de progression
+colorlog==6.8.2            # Logs colorés dans le terminal
+
+# Importés par le code (non figés : versions d'origine non relevées)
+psutil
+keyboard
+requests
+beautifulsoup4

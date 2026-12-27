@@ -1,0 +1,12 @@
+offsets:
+  p1_damage: '0x01024830'
+  p1_facing: '0x01024820'
+  p1_pos_x: '0x01024800'
+  p1_pos_y: '0x01024844'
+  p1_stocks: '0x676f654'
+
+  p2_damage: '0x01024890'
+  p2_facing: '0x01024880'
+  p2_pos_x: '0x01024860'
+  p2_pos_y: '0x010248A4'
+  p2_stocks: '0x6772eb4'

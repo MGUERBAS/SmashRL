@@ -1,0 +1,106 @@
+# ============================================================
+# SmashRL - Type des coups spéciaux (2026-12-25)
+# config/special_types.yaml — lu par ai/move_sheet.py
+# ============================================================
+# n = B neutre, s = côté, u = haut, d = bas. Clés = noms de CHARACTER_KIND_MAP.
+# Corrigeable à la main : aucune taille d'observation ne change.
+# Contre, renvoi, armure, saisie : déjà dans characters.yaml (traits).
+#
+# SOURCES
+#   teleport   : SmashWiki, page "Teleport" (Teleport, Farore's Wind,
+#                Vanish, Dimensional Cape, Shadow Sneak, Warp).
+#   projectile : SmashWiki, page "Projectile", pour les persos de A à N ;
+#                de O à Z la page était tronquée -> rempli d'après le nom
+#                du coup, À RELIRE. Lloid Trap, Gordo Throw et le PK Thunder
+#                de Ness aussi. Mii et Steve laissés vides.
+#   chain      : coups qui continuent si on réappuie. Cloud d'après
+#                SmashWiki ; épéistes (Dancing Blade / Double-Edge Dance)
+#                d'après leurs animations special_s1 à s4.
+#                Valeur = nombre d'étapes.
+
+teleport:
+  mewtwo: u
+  zelda: u
+  sheik: u
+  palutena: u
+  meta_knight: d
+  greninja: s
+
+chain:
+  cloud: {s: 3, u: 2}
+  marth: {s: 4}
+  lucina: {s: 4}
+  roy: {s: 4}
+  chrom: {s: 4}
+
+projectile:
+  banjo_kazooie: nd
+  bayonetta: n
+  bowser: n
+  bowser_jr: nd
+  byleth: n
+  charizard: n
+  cloud: n
+  corrin: n
+  daisy: d
+  dark_pit: n
+  diddy_kong: nd
+  dr_mario: n
+  duck_hunt: nsd
+  falco: nd
+  fox: n
+  greninja: nu
+  hero: nud
+  inkling: nd
+  isabelle: d
+  ivysaur: ns
+  joker: ns
+  kazuya: n
+  ken: n
+  king_dedede: s
+  king_k_rool: ns
+  link: nsd
+  lucario: n
+  lucas: nsu
+  luigi: n
+  mario: nd
+  mega_man: nsd
+  mewtwo: nd
+  mr_game_and_watch: n
+  mythra: u
+  nana: nd
+  popo: nd
+  ness: nsu
+  # --- À relire (O à Z) ---
+  olimar: s
+  pac_man: nsd
+  palutena: ns
+  peach: d
+  pichu: nd
+  pikachu: nd
+  piranha_plant: ns
+  pit: n
+  pyra: s
+  richter: nsd
+  ridley: n
+  rob: nd
+  robin: nsu
+  rosalina: ns
+  ryu: n
+  samus: nsd
+  samus_dark: nsd
+  sephiroth: ns
+  sheik: ns
+  simon: nsd
+  snake: nsd
+  sora: n
+  squirtle: n
+  terry: n
+  toon_link: nsd
+  villager: s
+  wii_fit_trainer: ns
+  wolf: n
+  yoshi: u
+  young_link: nsd
+  zelda: sd
+  zero_suit_samus: n

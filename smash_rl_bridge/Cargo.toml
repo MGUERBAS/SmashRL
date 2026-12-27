@@ -1,0 +1,30 @@
+[package]
+name    = "smash_rl_bridge"
+version = "0.2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+# ---------------------------------------------------------------
+# Retour à cette config après une fausse piste : blu-dev/skyline-smash
+# n'existe pas (404). Cette config-ci COMPILAIT déjà avec succès
+# (voir la compilation "Finished release profile" obtenue plus tôt) —
+# le choix des bindings n'était jamais le problème. Le problème actuel
+# (le mod ne semble pas s'exécuter en jeu) est un problème RUNTIME,
+# pas un problème de compilation — changer de fork de bindings ne peut
+# pas le résoudre, puisque les bindings ne définissent que l'accès
+# aux fonctions du jeu une fois qu'on tourne, pas si Skyline nous fait
+# tourner du tout.
+# ---------------------------------------------------------------
+[dependencies]
+skyline   = { git = "https://github.com/ultimate-research/skyline-rs" }
+smash     = { package = "skyline_smash", git = "https://github.com/ultimate-research/skyline-smash" }
+
+# Confirmé utilisé et fonctionnel dans lib.rs du mod Link ("use
+# smashline::*"). Reste à vérifier : notre SYNTAXE d'installation du
+# hook (Agent::new("fighter").on_line(Main, ...)) est-elle correcte ?
+# Jamais confirmée contre un exemple réel — voir link.rs/common.rs.
+smashline = { git = "https://github.com/HDR-Development/smashline" }
+
+

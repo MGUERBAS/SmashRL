@@ -1,0 +1,32 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Entraînement
+models/
+logs/
+recordings/
+data/
+*.pt
+*.npz
+*.log
+smashrl.lock
+config/technique_detectors_state.yaml
+
+# Builds
+smash_rl_bridge/target/
+FSmashRL/bin/
+FSmashRL/obj/
+.vs/
+.vscode/
+*.nro
+
+# Jamais dans le dépôt : jeu, firmware, clés, secrets
+*.nsp
+*.xci
+*.nsz
+*.xcz
+*.nca
+*.keys
+.env

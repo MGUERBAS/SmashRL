@@ -1,0 +1,1 @@
+FSmashRL\bin\Release\net9.0-windows\FSmashRL.exe

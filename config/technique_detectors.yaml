@@ -1,0 +1,235 @@
+# ============================================================
+# SmashRL - Détecteurs de techniques (Smashtuces -> reward)
+# config/technique_detectors.yaml   (2026-12-21)
+# ============================================================
+# Chaque détecteur traduit une smashtuce (config/smashtuces_techniques.yaml)
+# ou une technique SmashWiki en séquence d'étapes. Syntaxe complète en
+# tête de env/technique_detectors.py. Noms de status = FIGHTER_STATUS_KIND_*
+# sans le préfixe, vérifiés dans lua_const.rs (un nom inconnu = erreur).
+#
+# On ne paie que des RÉSULTATS. Le bonus diminue à chaque répétition
+# dans l'épisode (decay ** n), est plafonné (max_per_episode) et
+# s'efface avec le temps (anneal). Bucket "knowledge" du reward_breakdown.
+# Pour couper un détecteur : enabled: false. Pour tout couper :
+# settings.enabled: false.
+# ============================================================
+
+settings:
+  enabled: true
+  decay: 0.5              # défaut : 1er = 100 %, 2e = 50 %, 3e = 25 %...
+  max_per_episode: 5
+  anneal:
+    # Déclin PROPRE aux techniques : knowledge_anneal_episodes (3000) est
+    # déjà dépassé dans l'entraînement en cours, _knowledge_scale y vaut 0.
+    start_episode: auto   # auto = 1er épisode vu, mémorisé dans
+                          # config/technique_detectors_state.yaml (supprime
+                          # ce fichier pour relancer le déclin à 100 %)
+    episodes: 20000       # 100 % -> min_scale en 20000 épisodes (2026-12-22, 3000 avant)
+    min_scale: 0.0
+
+detectors:
+
+  # 1. Punition hors bouclier (smashtuces : latence après utilisation du
+  #    bouclier ; SmashWiki : Out of shield). P1 bloque un coup, puis touche
+  #    P2 dans les 20 frames qui suivent la fin du shieldstun.
+  punition_hors_bouclier:
+    label: "Punition hors bouclier"
+    reward: 0.3
+    decay: 0.7
+    max_per_episode: 6
+    group: punition
+    sequence:
+      - me: {status_in: [GUARD_DAMAGE]}
+      - event: [hit_opp, no_damage_taken]
+        prev_opp: {in_hitstun: false}
+        within_frames: 20
+
+  # 2. Bouclier parfait (smashtuces : bouclier parfait). Coup reçu dans le
+  #    bouclier (entrée en GUARD_DAMAGE) en relâchant le bouclier, SANS
+  #    perte de bouclier : un blocage normal fait baisser le bouclier
+  #    d'environ les dégâts du coup. HEURISTIQUE à valider avec
+  #    diag_techniques.py (le flag exact GUARD_ON_WORK_FLAG_JUST_SHIELD
+  #    n'est pas exposé par le mod v19).
+  bouclier_parfait:
+    label: "Bouclier parfait"
+    reward: 0.3
+    max_per_episode: 4
+    sequence:
+      - me: {entered: [GUARD_DAMAGE], shield_drop_lt: 0.5}
+        prev_me: {status_in: [GUARD, GUARD_OFF]}
+        event: no_damage_taken
+
+  # 3. Punition du lag (smashtuces : saisies manquées, toucher terre après
+  #    une esquive aérienne ; SmashWiki : Punish). P1 touche P2 pendant que
+  #    P2 est en lag d'atterrissage, en saisie ratée, en fin d'esquive ou
+  #    en attaque hors fenêtre de hitbox. Pas pendant un combo (hitstun).
+  punition_du_lag:
+    label: "Punition du lag"
+    reward: 0.2
+    decay: 0.7
+    max_per_episode: 6
+    group: punition
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        prev_opp: {in_hitstun: false}
+        any:
+          - prev_opp: {status_in: [LANDING, LANDING_ATTACK_AIR, LANDING_FALL_SPECIAL]}
+          - prev_opp: {status_in: [CATCH, CATCH_DASH, CATCH_TURN]}
+          - prev_opp: {status_in: [ESCAPE, ESCAPE_F, ESCAPE_B, ESCAPE_AIR, ESCAPE_AIR_SLIDE]}
+          - prev_opp: {is_attacking: true, hitbox_active: false, actionable: false}
+
+  # 4. Chasse au tech (smashtuces : rétablissement, vu du côté attaquant ;
+  #    SmashWiki : Tech-chasing). P1 touche P2 au sol après une chute, pendant
+  #    son tech ou son relevé.
+  chasse_au_tech:
+    label: "Chasse au tech"
+    reward: 0.3
+    decay: 0.7
+    max_per_episode: 5
+    group: punition
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        prev_opp:
+          status_in: [DOWN, DOWN_SPOT, DOWN_CONTINUE, DOWN_WAIT, DOWN_WAIT_CONTINUE,
+                      DOWN_STAND, DOWN_STAND_FB, DOWN_STAND_ATTACK, DOWN_DAMAGE,
+                      DOWN_REFLECT_LR, PASSIVE, PASSIVE_FB]
+
+  # 5. Option de rebord réussie (smashtuces : attaquer depuis un rebord ;
+  #    SmashWiki : Ledge options). P1 accroché au rebord, P2 proche, P1
+  #    choisit une option (attaque, montée, roulade, saut) et n'est pas
+  #    touché pendant les 30 frames suivantes.
+  option_de_rebord:
+    label: "Option de rebord réussie"
+    reward: 0.2
+    max_per_episode: 3
+    sequence:
+      - me: {status_in: [CLIFF_WAIT]}
+      - me: {entered: [CLIFF_ATTACK, CLIFF_CLIMB, CLIFF_ESCAPE, CLIFF_JUMP1, CLIFF_JUMP2, CLIFF_JUMP3]}
+        distance_lt: 80
+        within_frames: 10
+    outcome:
+      frames: 30
+      fail_if:
+        any:
+          - event: got_hit
+          - event: me_lost_stock
+
+  # 6. Edgeguard réussi (smashtuces : rattrapage ; SmashWiki : Edgeguarding).
+  #    P1 touche P2 hors-scène, puis P2 perd son stock sans avoir repris le
+  #    rebord ni le sol. S'ajoute à edgeguard_kill_bonus (default.yaml), qui
+  #    paie aussi une mort hors-scène SANS coup de P1.
+  edgeguard_reussi:
+    label: "Edgeguard réussi"
+    reward: 0.3
+    max_per_episode: 1
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        any:
+          - opp: {offstage: true}
+          - prev_opp: {offstage: true}
+      - event: opp_lost_stock
+        within_frames: 300
+    abort_if:
+      any:
+        - opp: {status_in: [CLIFF_CATCH, CLIFF_WAIT]}
+        - opp: {on_ground: true, offstage: false}
+
+  # 7. Smash météore (smashtuces : smash météore). P1 touche P2 hors-scène en
+  #    l'air avec une hitbox d'angle vers le bas (230-310°), ou P2 passe en
+  #    DAMAGE_FLY_METEOR. Remplace l'heuristique de position
+  #    (meteor_edgeguard_bonus n'est plus utilisé tant que ce détecteur est actif).
+  smash_meteore:
+    label: "Smash météore"
+    reward: 0.3
+    max_per_episode: 2
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        prev_opp: {offstage: true, in_air: true}
+        any:
+          - opp: {entered: [DAMAGE_FLY_METEOR]}
+          - me: {hitbox_angle_in: [230, 310]}
+
+  # 8. Aérien en petit saut qui touche (smashtuces : petit saut, attaquer en
+  #    faisant un petit saut). Saut lancé par le bouton SHORT_HOP, aérien qui
+  #    touche P2 au sol, hors combo.
+  aerien_petit_saut:
+    label: "Aérien en petit saut"
+    reward: 0.15
+    decay: 0.7
+    max_per_episode: 5
+    group: punition
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        me: {short_hop: true}
+        prev_opp: {on_ground: true, in_hitstun: false}
+        any:
+          - me: {status_in: [ATTACK_AIR, LANDING_ATTACK_AIR]}
+          - prev_me: {status_in: [ATTACK_AIR]}
+
+  # ==========================================================
+  #  Guide "Art of Falcon" (2026-12-22). Valables pour tous les persos.
+  # ==========================================================
+
+  # 9. Interception d'un saut : aérien de P1 qui touche P2 pendant qu'il
+  #    saute (nair, back air, up air), hors combo.
+  interception_saut:
+    label: "Interception d'un saut"
+    reward: 0.2
+    decay: 0.7
+    max_per_episode: 5
+    group: punition
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        prev_opp: {status_in: [JUMP_SQUAT, JUMP, JUMP_AERIAL], in_hitstun: false}
+        any:
+          - me: {status_in: [ATTACK_AIR, LANDING_ATTACK_AIR]}
+          - prev_me: {status_in: [ATTACK_AIR]}
+
+  # 10. Pression sûre : aérien de P1 bloqué par le bouclier de P2, puis P1
+  #     n'est ni touché ni saisi pendant 30 frames. Petit bonus : c'est de
+  #     la pression, pas un coup réussi.
+  pression_sur_bouclier:
+    label: "Pression sûre sur bouclier"
+    reward: 0.1
+    max_per_episode: 3
+    sequence:
+      - opp: {entered: [GUARD_DAMAGE]}
+        event: no_damage_taken
+        any:
+          - me: {status_in: [ATTACK_AIR, LANDING_ATTACK_AIR]}
+          - prev_me: {status_in: [ATTACK_AIR]}
+    outcome:
+      frames: 30
+      fail_if:
+        any:
+          - event: got_hit
+          - event: me_lost_stock
+          - me: {status_in: [CAPTURE_PULLED, CAPTURE_WAIT, CAPTURE_DAMAGE, THROWN]}
+
+  # 11. Aérien -> saisie (nair -> grab). Une saisie ne fait pas de dégâts :
+  #     le suivi des combos (characters.yaml) ne peut pas la voir. P2 doit
+  #     encore être en hitstun au moment où il est saisi.
+  aerien_vers_saisie:
+    label: "Aérien vers saisie"
+    reward: 0.3
+    decay: 0.7
+    max_per_episode: 4
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        me: {status_in: [ATTACK_AIR, LANDING_ATTACK_AIR]}
+      - opp: {entered: [CAPTURE_PULLED, CAPTURE_WAIT, CAPTURE_DAMAGE]}
+        prev_opp: {in_hitstun: true}
+        within_frames: 60
+
+  # 12. Punition au rebord : P1 touche P2 quand il attrape le rebord, y est
+  #     accroché ou en remonte (down tilt, down air, down smash).
+  punition_au_rebord:
+    label: "Punition au rebord"
+    reward: 0.25
+    decay: 0.7
+    max_per_episode: 4
+    group: punition
+    sequence:
+      - event: [hit_opp, no_damage_taken]
+        prev_opp: {status_in: [CLIFF_CATCH, CLIFF_WAIT, CLIFF_ATTACK, CLIFF_CLIMB,
+                               CLIFF_ESCAPE, CLIFF_JUMP1, CLIFF_JUMP2, CLIFF_JUMP3]}

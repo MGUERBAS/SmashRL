@@ -1,0 +1,32 @@
+# Bords de stage MESURÉS en jeu par smash_env.py (perso
+# accroché au rebord, status 119). Ne pas deviner de valeurs.
+0:
+  left: -81.52
+  right: 81.53
+3:
+  left: -81.52
+  right: 81.53
+17:
+  left: -78.82
+  right: 78.84
+44:
+  left: -69.54
+  right: 69.54
+50:
+  left: -78.13
+  right: 78.18
+68:
+  left: -81.78
+  right: 89.92
+89:
+  left: -81.4
+  right: 81.6
+95:
+  left: -70.99
+  right: 71.8
+107:
+  left: -95.38
+  right: 79.22
+242:
+  left: -81.38
+  right: 78.52

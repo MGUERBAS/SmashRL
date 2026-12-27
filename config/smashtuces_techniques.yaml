@@ -1,0 +1,238 @@
+# ============================================================
+# SmashRL - Techniques generales (Smashtuces FR)
+# config/smashtuces_techniques.yaml
+# ============================================================
+# Source : supersmashbros.fandom.com/fr/wiki/Smashtuces_(Ultimate)
+# section "Techniques" (CC-BY-SA). Mecaniques generales du jeu,
+# independantes du personnage (bouclier parfait, smash meteore,
+# rattrapage de rebord, esquive aerienne, etc.) - complementaire
+# de characters.yaml (par perso) et scrape_ssbwiki_techniques.py
+# (mecaniques anglaises depuis ssbwiki.com).
+# ============================================================
+
+annuler_une_provocation:
+  description: 'Les provocations peuvent être annulées en exécutant une autre action.
+    Il y a cependant des exceptions : les provocations faisant également office d’attaques
+    ne peuvent pas être annulées.'
+  name: Annuler une provocation
+attaque_smash_haut_apres_un_retournement_en_pleine_course:
+  description: Lorsque vous courez, effectuer une attaque Smash haut tout en entrant
+    la direction opposée permet de vous retourner subitement avant de lancer l'attaque.
+    Cette technique est plus facile à réaliser avec le stick droit.
+  name: Attaque Smash haut après un retournement en pleine course
+attaquer_depuis_un_rebord:
+  description: Si vous lancez une attaque alors que votre combattant est agrippé à
+    un rebord, il est invincible jusqu'à son exécution. C'est très pratique contre
+    les adversaires mais peu efficace contre les boucliers et les esquives.
+  name: Attaquer depuis un rebord
+attaquer_depuis_une_echelle:
+  description: Quand votre combattant est sur une échelle, il se comporte comme s'il
+    était dans les airs. Vous pouvez attaquer en vous déplaçant verticalement, mais
+    certaines attaques vous font tomber de l'échelle.
+  name: Attaquer depuis une échelle
+attaquer_en_faisant_un_petit_saut:
+  description: Si vous appuyez en même temps sur le bouton de saut et le bouton d'attaque,
+    vous ferez un petit saut tout en attaquant. Cette technique est bien utile pour
+    prendre un adversaire par surprise au sol.
+  name: Attaquer en faisant un petit saut
+attaques_de_saisie:
+  description: Appuyez sur le bouton d'attaque après avoir saisi un adversaire pour
+    effectuer une attaque de saisie. Cela vous permet de lui infliger des dégâts avant
+    de le lancer, mais veillez à ce qu'il n'échappe pas à votre emprise !
+  name: Attaques de saisie
+attaques_smash_chargees:
+  description: Les attaques Smash peuvent être chargées en maintenant le bouton d'attaque
+    enfoncé. Il faut environ une seconde pour les charger au maximum, mais une attaque
+    peut être retenue pendant trois secondes.
+  name: Attaques Smash chargées
+bouclier_brise_en_fin_de_combat:
+  description: Lorsque votre bouclier est brisé et que vous vous faites éjecter, vous
+    bénéficiez ordinairement d'une brève invincibilité. Cependant, cela n'est pas
+    vrai dans les cinq dernières secondes d'un combat.
+  name: Bouclier brisé en fin de combat
+bouclier_parfait:
+  description: Désactivez votre bouclier juste au moment où vous subissez une attaque
+    pour bénéficier d'un bouclier parfait. Votre bouclier ne subit pas de dégâts,
+    et vous aurez l'occasion de contre-attaquer !
+  name: Bouclier parfait
+bousculade_entre_combattants:
+  description: Au sol, deux combattants qui se heurtent se repoussent l'un l'autre,
+    mais c'est le plus lourd des deux qui pousse avec le plus de force.
+  name: Bousculade entre combattants
+changer_de_direction_et_attaquer:
+  description: La plupart des combattants est capable de se retourner en pleine course
+    et d'effectuer rapidement une attaque puissante côté ou un Smash côté.
+  name: Changer de direction et attaquer
+coup_mortel:
+  description: Si un éclair de lumière rouge et noire apparaît alors que vous portez
+    une attaque, cela signifie que vous disposez d'assez de force pour éjecter votre
+    adversaire hors de l'écran.
+  name: Coup mortel
+degats_en_vue_loupe:
+  description: En cas d'éjection hors de l'écran, vous apparaissez dans une loupe.
+    Vous subissez des dégâts en continu quand cela se produit.
+  name: Dégâts en vue loupe
+demi_tour_et_saisie:
+  description: Si vous vous retournez en pleine course, votre rayon de saisie sera
+    augmenté.
+  name: Demi-tour et saisie
+deplacement_en_position_accroupie:
+  description: Certains combattants peuvent marcher en position accroupie. Si vous
+    êtes l'un d'eux, accroupissez-vous et utilisez ← ou →.
+  name: Déplacement en position accroupie
+deplacer_le_bouclier:
+  description: Vous pouvez déplacer le bouclier autour de vous pour mieux vous protéger.
+    Pour cela, maintenez les deux boutons de bouclier (ou bien un bouton de bouclier
+    et le bouton d'attaque spéciale), et inclinez le stick.
+  name: Déplacer le bouclier
+derobade_au_contrecoup:
+  description: Lorsque vous subissez des dégâts, déplacez-vous légèrement pour sortir
+    du rayon de l'attaque.
+  name: Dérobade au contrecoup
+derobade_lors_d_un_blocage:
+  description: Utilisez ← ou → tout en parant une attaque avec votre bouclier pour
+    vous déplacer légèrement dans la direction indiquée.
+  name: Dérobade lors d'un blocage
+duree_des_attaques_reflechissantes:
+  description: 'Les attaques réfléchissantes ne fonctionnent pas sur les coups qui
+    infligent plus de 50 points de dégâts. Méfiez-vous des tirs : leur puissance augmente
+    si on les renvoie.'
+  name: Durée des attaques réfléchissantes
+esquive_aerienne:
+  description: Durant une esquive aérienne, vous pouvez vous déplacer en inclinant
+    le stick. Cependant, vous êtes plus vulnérable qu'après une esquive aérienne normale.
+  name: Esquive aérienne
+gel_et_quantite_de_degats_subis:
+  description: Lorsque votre combattant est gelé, il ne peut plus bouger pendant un
+    certain temps. Plus vos dégâts sont élevés, plus cette immobilité dure longtemps.
+  name: Gel et quantité de dégâts subis
+immunite_a_la_saisie:
+  description: Lorsque vous venez juste d'être victime d'une saisie ou une projection,
+    les saisies sont sans effet sur vous. L'immunité à la saisie est signalée par
+    un clignotement jaune du combattant.
+  name: Immunité à la saisie
+interrompre_une_charge:
+  description: Vous pouvez arrêter de charger certaines attaques spéciales en activant
+    votre bouclier. Utilisez à nouveau l'attaque pour reprendre la charge.
+  name: Interrompre une charge
+k_o_apres_un_bris_de_bouclier:
+  description: Si un combattant est mis K.-O. en tombant du stage après que son bouclier
+    a été brisé, le K.-O. est attribué à l'adversaire qui a brisé son bouclier.
+  name: K.-O. après un bris de bouclier
+lancer_d_objet_smash:
+  description: Lancez un objet en vous orientant rapidement dans la direction souhaitée
+    pour augmenter la distance parcourue.
+  name: Lancer d'objet Smash
+lancer_d_objets:
+  description: Appuyez sur le bouton de saisie pour relâcher un objet. Vous pouvez
+    également le lancer dans la direction de votre choix.
+  name: Lancer d'objets
+latence_apres_utilisation_du_bouclier:
+  description: Lorsque votre bouclier bloque une attaque adverse au sol, il lui faut
+    un certain temps pour se recharger. En revanche, cette durée est plus courte lorsque
+    vous bloquez une attaque dans les airs.
+  name: Latence après utilisation du bouclier
+le_bon_moment_pour_fuir:
+  description: Si vous êtes victime d'une saisie, vous pouvez gigoter dans tous les
+    sens pour vous libérer plus vite. Lorsque votre combattant clignote en jaune,
+    c'est le signe qu'il pourra bientôt s'échapper.
+  name: Le bon moment pour fuir
+limites_de_l_esquive_aerienne:
+  description: En principe, vous ne pouvez exécuter une esquive aérienne qu'une seule
+    fois entre deux atterrissages, mais le fait de subir des dégâts dans les airs
+    vous donne le droit à une esquive supplémentaire.
+  name: Limites de l'esquive aérienne
+nombre_de_combattants_et_duree_du_contrecoup:
+  description: Quand une de vos attaques porte, l'adversaire peut subir un contrecoup
+    qui l'empêche de bouger pendant un instant. Plus le combat compte de participants,
+    plus le temps du contrecoup est raccourci.
+  name: Nombre de combattants et durée du contrecoup
+nourriture_pendant_evanouissement:
+  description: En cas d'évanouissement, vous pouvez manger de la nourriture tombée
+    à proximité en appuyant sur le bouton d'attaque.
+  name: Nourriture pendant évanouissement
+penalite_en_cas_d_esquives_repetees:
+  description: Si vous esquivez trop souvent, vos mouvements deviennent plus lents
+    et votre durée d'invincibilité diminue. La pénalité est particulièrement importante
+    en cas d'esquive en arrière.
+  name: Pénalité en cas d'esquives répétées
+petit_saut:
+  description: Appuyez brièvement sur le bouton de saut pour sauter moins haut et
+    effectuer des attaques en l'air contre des adversaires au sol.
+  name: Petit saut
+plateforme_de_retour_et_duree_d_invincibilite:
+  description: Si vous vous attardez sur la plateforme de retour après un K.-O., votre
+    temps d'invincibilité une fois descendu est réduit.
+  name: Plateforme de retour et durée d'invincibilité
+puissance_d_attaque_dans_les_combats_a_1_contre_1:
+  description: La puissance d'attaque des combattants est augmentée lors des combats
+    à 1 contre 1 sans objet, mais la puissance d'éjection reste la même.
+  name: Puissance d'attaque dans les combats à 1 contre 1
+puissance_de_l_attaque_en_faisant_un_petit_saut:
+  description: Une attaque aérienne effectuée durant un petit saut est un peu moins
+    puissante que la normale. Elle n'est pas très risquée, mais elle n'est pas forcément
+    très efficace non plus.
+  name: Puissance de l'attaque en faisant un petit saut
+ramasser_un_objet_en_attaquant:
+  description: Si vous effectuez une attaque puissante à côté d'un objet, vous pouvez
+    ramasser celui-ci tout en attaquant. Cela peut être utile quand plusieurs combattants
+    se disputent un objet !
+  name: Ramasser un objet en attaquant
+rattrapage:
+  description: Rattrapez-vous à un rebord utilisé par un adversaire pour qu'il lâche
+    prise. Qui s'agrippe en premier, prend le risque de chuter !
+  name: Rattrapage
+rattrapages_a_repetition:
+  description: Certaines attaques, comme l'éther d'Ike, disposent d'un nombre d'utilisation
+    maximum sans toucher le sol. Vous ne pouvez donc pas les utiliser pour passer
+    infiniment d'un rebord à l'autre.
+  name: Rattrapages à répétition
+relacher_des_objets:
+  description: Appuyez sur le bouton de saisie pour relâcher un objet. Cela inflige
+    même quelques dégâts si vous le relâchez sur un adversaire !
+  name: Relâcher des objets
+reperer_le_combattant_en_tete:
+  description: Dans un combat Smash, le combattant actuellement en tête se met parfois
+    à briller. Il peut être intéressant de l'attaquer en priorité !
+  name: Repérer le combattant en tête
+retablissement:
+  description: En cas d'éjection contre le sol, le plafond ou un mur, utilisez le
+    bouclier juste avant l'impact pour effectuer un rétablissement.
+  name: Rétablissement
+retablissement_apres_s_etre_fait_marcher_dessus:
+  description: Si un autre combattant vous marche dessus dans les airs, vous tombez
+    comme une pierre. Cependant, vous pouvez vous rétablir rapidement en appuyant
+    sur le bouton du bouclier juste avant d'atterrir.
+  name: Rétablissement après s'être fait marcher dessus
+saisies_manquees:
+  description: Les saisies ne peuvent pas être arrêtées par un bouclier. En revanche,
+    une saisie manquée vous laisse très vulnérable.
+  name: Saisies manquées
+saisies_reciproques:
+  description: Si vous tentez de saisir l'adversaire au même moment que lui, les saisies
+    peuvent être toutes les deux annulées. Servez-vous de cette technique si vous
+    êtes capable de prévoir le prochain mouvement de votre adversaire.
+  name: Saisies réciproques
+saisir_un_adversaire:
+  description: Vous devez attendre un bref instant avant de pouvoir saisir à nouveau
+    un adversaire que vous venez de relâcher !
+  name: Saisir un adversaire
+saut_mural:
+  description: Certains combattants peuvent rebondir sur les murs. À l'impact, orientez-vous
+    dans la direction opposée.
+  name: Saut mural
+smash_meteore:
+  description: Lorsque vous éjectez un combattant vers le bas, vous réalisez un Smash
+    météore. C'est très efficace lorsque votre adversaire n'a aucune plateforme sur
+    laquelle atterrir !
+  name: Smash météore
+toucher_terre_apres_une_esquive_aerienne:
+  description: Quand vous touchez terre après avoir effectué une esquive dans les
+    airs, vous êtes immobile et vulnérable pendant un bref instant. Évitez de faire
+    des esquives à répétition car cela pourrait se retourner contre vous !
+  name: Toucher terre après une esquive aérienne
+zooms_sur_l_action_dans_les_combats_a_1_contre_1:
+  description: Dans les combats à 1 contre 1, la caméra zoome parfois pour mettre
+    l'action en valeur. Cela se produit notamment lorsqu'un des combattants encaisse
+    un coup puissant ou lance une attaque pouvant être décisive.
+  name: Zooms sur l'action dans les combats à 1 contre 1

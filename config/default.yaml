@@ -1,0 +1,224 @@
+# ============================================================
+# SmashRL - Configuration par défaut
+# Modifiez ce fichier pour ajuster les hyperparamètres
+# /config/default.yaml
+# ============================================================
+env:
+  debug_can_act_transitions: false
+# --- Emulateur ---
+emulator:
+  ryujinx_path: "C:/CHEMIN/VERS/ryujinx-1.3.3/src/Ryujinx/bin/Release/net9.0/Ryujinx.exe"      # Chemin vers Ryujinx
+  rom_path: "C:/CHEMIN/VERS/TON_JEU.nsp"             # Chemin vers la ROM
+  startup_delay: 8.0       # Secondes à attendre au démarrage de Ryujinx
+  instances: 1             # Nombre de Ryujinx entraînés EN PARALLÈLE (2026-12-19).
+                           # L'instance i = Ryujinx lancé avec SMASHRL_INSTANCE=i,
+                           # manette "SmashRL_GamepadState" (i=0) ou
+                           # "SmashRL_GamepadState_i" (i>=1). 1 = comme avant.
+  instance_data_dir: "%APPDATA%/Ryujinx_SmashRL_{n}"   # Données Ryujinx des instances >= 1
+                           # ({n} = numéro). Chaque instance DOIT avoir son propre
+                           # dossier (sinon sauvegardes verrouillées -> plantage).
+                           # Créé par preparer_instances.bat. Instance 0 = dossier
+                           # Ryujinx normal.
+  reset_delay: 3.0         # Secondes à attendre entre deux matchs
+  match_autodetect_timeout: 30.0  # Timeout pour attendre le début du match (secondes)
+
+# --- Jeu ---
+game:
+  # ... tes lignes existantes ...
+  mode: "stock"          # "stock" | "time" | "stamina"
+  stamina_max_hp: 100    # utilisé uniquement si mode="stamina", entre 10 et 999 selon ton set de règles
+  character: "mario"       # Personnage joué par l'IA
+  stage: "final_destination"  # Stage utilisé pour l'entraînement
+  stock_count: 99          # Nombre de vies par match (réglage en jeu de Mehdi : 99)
+  time_limit: 0            # 0 = pas de limite de temps
+  fps_target: 60           # FPS cible du jeu
+  # --- Vitesse (2026-12-21, jeu non bridé) ---
+  # Ryujinx > Graphismes > VSync = "Taux de rafraîchissement customisé",
+  # % = vitesse du jeu (100 % = 60 FPS, 400 % = 240 FPS).
+  # frame_skip = nombre de frames de jeu par step() (action répétée).
+  # 1 = une décision par frame (ancien comportement). Monter le % tant que
+  # le log "vitesse" affiche frames/step ≈ frame_skip ; s'il dépasse,
+  # Python ne suit plus : baisser le % ou monter frame_skip.
+  frame_skip: 3
+  frame_poll_interval_ms: 0.5   # attente entre deux lectures du compteur de frame
+  # LOCKSTEP (2026-12-21) : le jeu ATTEND Python à chaque step (jamais de
+  # frame ratée, pause automatique pendant l'update PPO). Exige le mod
+  # v18 (lockstep.rs) ET le Ryujinx avec SmashRLGamepad.cs v2 (accusé de
+  # réception). Avec lockstep, mettre VSync en "Illimité" (ou % max) :
+  # c'est Python qui fixe la vitesse.
+  lockstep: false
+  lockstep_timeout_ms: 60000    # jeu figé plus longtemps -> le mod repasse en jeu libre
+  input_ack_timeout_ms: 50      # attente max de l'accusé de Ryujinx par écriture
+  # PAUSE PENDANT L'UPDATE (2026-12-21) : fige le jeu entre deux rollouts
+  # (mod v18+, sans lockstep). Avant, l'IA restait immobile ~12 s de jeu à
+  # chaque update PPO et y perdait presque toujours un stock contre le CPU.
+  pause_during_update: true
+
+# --- Observation (ce que l'IA "voit") ---
+observation:
+  use_ram: true            # Lire la RAM (positions, %, stocks)
+  use_screen: false        # Ajouter les pixels de l'écran (lourd)
+  screen_width: 84         # Si use_screen=true : largeur redimensionnée
+  screen_height: 84        # Si use_screen=true : hauteur redimensionnée
+  frame_stack: 4           # Nombre de frames empilées (donne du contexte temporel)
+
+# --- Récompenses ---
+reward:
+  # 2026-12-19 : 1.0 -> 0.1. À 1.0, 100 % de dégâts reçus = -100 contre
+  # -15 pour une mort : mourir tôt coûtait moins cher que se battre
+  # (autodestructions). À 0.1, une mort (-15) vaut ~150 % de dégâts.
+  damage_dealt_weight: 0.1    # Bonus pour chaque % de dégâts infligés
+  damage_taken_weight: -0.1   # Malus pour chaque % de dégâts reçus
+                              # (2026-12-21) garder = -damage_dealt_weight
+                              # (symétrique) ; null = opposé automatique.
+  combo_hit_reward: 0.5       # Bonus par touche en VRAI combo (P2 encore en
+                              # hitstun), x min(n/5, 1). Bucket "combo".
+  combo_taken_penalty: -0.5   # Miroir : se faire comboter coûte autant
+                              # (null = -combo_hit_reward). Bucket "combo".
+  shield_block_reward: 0.3    # Coup réellement pris dans le bouclier (shieldstun
+                              # ou hitbox adverse sur P1 en bouclier), 1x par
+                              # fenêtre de hitbox adverse. Jamais pour TENIR
+                              # le bouclier. Bucket "defense".
+  dodge_success_reward: 0.3   # Hitbox adverse esquivée (P1 intangible :
+                              # esquive/roulade/esquive aérienne). Bucket "defense".
+  stock_lost_penalty: -5.0    # Malus par vie perdue
+  stock_taken_reward: 5.0     # Bonus par vie prise à l'adversaire
+  # 10 -> 5 le 2026-12-24 : palier à 47 % ; un stock couvrait le signal des coups
+  win_reward: 5.0             # Bonus pour victoire
+  lose_penalty: -5.0          # Malus pour défaite
+  whiff_attack_penalty: -0.1      # Malus quand une attaque se termine sans avoir jamais touché
+  repeat_action_threshold: 4      # Nb de sélections consécutives de la même action tolérées avant malus (NONE exclu)
+  repeat_action_penalty: -0.02    # Malus par répétition au-delà du seuil (plafonné à 10x)
+  center_control_weight: 0.0002   # Bonus continu pour rester proche du centre du stage (point 10)
+                                  # 2026-12-21 : 0.01 -> 0.001. À 0.01 (x frames du step) il valait
+                                  # ~+10 à +15 par stock, autant qu'une mort (-15) : rester au centre
+                                  # comptait autant que survivre. Il était caché dans dmg_dealt.
+                                  # 2026-12-21 (soir) : 0.001 -> 0.0002. Le bucket "position" valait
+                                  # encore +12,7 par bilan contre +4 pour dmg_dealt : l'IA était plus
+                                  # payée pour se tenir au centre que pour frapper.
+  edgeguard_kill_bonus: 2.0       # Bonus quand un stock adverse est pris hors-stage sans recovery (point 10)
+  premature_input_penalty: -0.05  # Malus : bouton pressé alors que can_act=False (2026-08-14)  
+  combo_link_bonus: 0.5
+  combo_max_bonus: 1.5
+  recovery_success_bonus: 0.3
+  tech_bonus: 0.2
+  meteor_edgeguard_bonus: 0.3
+  knowledge_anneal_episodes: 20000
+  knowledge_min_scale: 0.0      # Bonus quand une séquence de combo connue se termine (2026-08-14)
+  habit_grab_vs_shield_weight: 0.5      # Bonus grab/pummel/projection x shield_rate adverse (2026-08-14)
+  habit_shield_vs_aggression_bonus: 0.3 # Bonus additionnel au blocage x aggression_rate adverse (2026-08-14)
+  recovery_grace_frames: 90       # Fenêtre de grâce après saut/up-B avant le malus
+                                   # hors-scène (2026-08-15) — 90 = 1.5s à 60fps,
+                                   # laisse le temps qu'un vrai recovery (1-5s selon
+                                   # perso/distance) se déroule sans être repuni à
+                                   # chaque frame individuelle. Corrige un bug où le
+                                   # malus se réappliquait quasi en continu même
+                                   # pendant un recovery correctement exécuté.
+  approach_opponent_weight: 0.01  # 2026-12-21 (soir) : 0.02 -> 0.01 (voir center_control_weight).
+                                   # Bonus continu x réduction de distance à
+                                   # l'adversaire (2026-08-15) — comble le trou où
+                                   # rien n'incitait à s'approcher AVANT de pouvoir
+                                   # frapper (dmg_dealt seul est trop tardif/sparse).
+
+# --- Réseau de neurones ---
+network:
+  hidden_size: 512         # Taille des couches cachées
+  lstm_hidden: 128          # Taille de la mémoire LSTM (utilisée seulement si use_lstm=true)
+  use_lstm: true            # RÉELLEMENT branché depuis le 2026-07-16 (network.py + ppo.py) —
+                             # avant cette date c'était une clé morte ignorée par le réseau.
+                             # true = LSTM (update() traite l'épisode entier en séquence, sans
+                             # minibatch mélangé) ; false = MLP classique (minibatches mélangés,
+                             # comportement historique).
+
+# --- Entraînement PPO ---
+training:
+  learning_rate: 0.0004    # Vitesse d'apprentissage (taux d'apprentissage)
+  gamma: 0.99              # Facteur de réduction des récompenses futures
+  gae_lambda: 0.95         # Lambda pour Generalized Advantage Estimation
+  clip_epsilon: 0.2        # Clipping PPO (stabilise l'entraînement)
+  epochs_per_update: 4     # Nombre de passes sur chaque batch
+  batch_size: 64           # Taille d'un mini-batch (mode MLP uniquement)
+  bptt_chunk_size: 64      # BPTT tronqué (mode LSTM uniquement, 2026-08-15) —
+                           # longueur des segments sur lesquels le gradient
+                           # rétropropage réellement. Corrige un bug où tout
+                           # le rollout (jusqu'à 100k pas) était rétropropagé
+                           # d'un coup, noyant le gradient sur une séquence
+                           # bien trop longue (policy_loss quasi nul observé).
+                           # Valeur usuelle 8-256, pas encore ajustée pour ce
+                           # jeu précis — à surveiller après ce fix.
+  rollout_steps: 2048      # Frames collectées avant chaque mise à jour
+  max_episodes: 100000     # Nombre maximum d'épisodes d'entraînement
+  entropy_coef: 0.003      # Coefficient d'entropie (encourage l'exploration)
+                           # 0.01 -> 0.003 le 2026-12-23 : entropie bloquée à
+                           # 4.30 (max 4.78), 43 % de stocks gagnés sans
+                           # progrès sur 2596
+  value_loss_coef: 0.5     # Coefficient de la perte de valeur
+
+# --- Self-play ---
+  # ⚠️ ENCORE UNE CONFIG MORTE (contrairement à network.use_lstm, tranché
+  # le 2026-07-16) — rien dans train.py/ppo.py ne gère de pool
+  # d'adversaires passés, et InputSender ne pilote que P1 (pas de second
+  # canal d'input pour contrôler P2). Mis de côté volontairement pour
+  # l'instant (voir mémoire du projet — jugé le plus impactant pour un
+  # niveau pro, mais plus gros chantier, à reprendre plus tard).
+self_play:
+  enabled: false
+  instances: [1]
+  pool_size: 10
+  update_frequency: 100
+  latest_prob: 0.5
+  swap_every_stocks: 5    # Épisodes entre chaque ajout au pool
+
+# --- Curriculum CPU (2026-12-21) ---
+# Le niveau du CPU se règle À LA MAIN dans le menu du jeu (instance 0,
+# celle qui joue contre le CPU). cpu_level dit à l'entraînement quel
+# niveau est en place. Le log affiche à chaque bilan le taux de stocks
+# gagnés contre le CPU (self-play exclu) sur les `window` derniers stocks,
+# et dit "MONTE LE CPU D'UN NIVEAU" dès promote_win_rate atteint.
+# Pour monter : régler le CPU dans le jeu, changer cpu_level ici, relancer.
+# Changer cpu_level remet à zéro ce taux et la moyenne du meilleur modèle
+# (l'ancien best_model.pt est gardé dans models/best_model_cpu<N>.pt).
+# null = curriculum désactivé (comportement d'avant).
+curriculum:
+  cpu_level: 3            # Niveau réglé dans le jeu (1 à 9)
+  window: 100             # Stocks contre le CPU pris en compte
+  min_stocks: 50          # Pas de conseil avant ce nombre de stocks au niveau actuel
+  promote_win_rate: 0.60  # Monter d'un niveau au-delà de ce taux de stocks gagnés
+  max_level: 9
+
+# --- Comportement humain (2026-08-14) ---
+# Délai de réaction artificiel entre la décision du réseau (basée sur
+# l'observation de la frame courante) et le moment où elle est
+# RÉELLEMENT envoyée au jeu — voir smash_env.py (step()) pour le détail
+# de l'implémentation. Injecté PENDANT l'entraînement (pas un
+# post-traitement cosmétique à l'inférence), pour que la politique
+# apprenne à anticiper plutôt qu'à réagir en 0 frame comme un input
+# programmatique. Bornes MIN/MAX plutôt qu'une valeur fixe : un délai
+# constant serait lui-même un pattern prévisible et compensable.
+# Défaut 0/0 = DÉSACTIVÉ (rétrocompatible, comportement inchangé).
+human_behavior:
+  reaction_delay_frames_min: 0   # essai suggéré : 6 (~100ms à 60fps)
+  reaction_delay_frames_max: 0   # essai suggéré : 15 (~250ms à 60fps)
+  # Durée d'engagement minimale (2026-08-15) — ACTIF PAR DÉFAUT
+  # (contrairement au délai de réaction ci-dessus) : le spam de
+  # bouton/stick frame par frame n'est jamais un comportement désiré.
+  # Voir smash_env.py::step() pour le détail complet.
+  commit_frames_min: 6
+  commit_frames_max: 15
+  # Sémantique d'appui (2026-12-19) : ATTACK/SPECIAL/GRAB/SHORT_HOP
+  # sont appuyés press_frames frames au début de chaque décision puis
+  # relâchés ; JUMP et SHIELD restent tenus. Voir input_sender.py.
+  press_frames: 4
+
+# --- Sauvegardes ---
+checkpoint:
+  save_dir: "models/"
+  save_frequency: 500      # Sauvegarder tous les N épisodes
+  keep_last_n: 10          # Garder les N derniers checkpoints
+
+# --- Logs ---
+logging:
+  log_dir: "logs/"
+  tensorboard: true
+  log_frequency: 10        # Logger toutes les N épisodes
+  level: "INFO"            # DEBUG, INFO, WARNING, ERROR
